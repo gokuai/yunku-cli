@@ -120,7 +120,7 @@ func newAuthLoginCommand() *cobra.Command {
 	cmd.Flags().StringP("password", "p", "", "密码 (密码登录时必需)")
 	cmd.Flags().String("client-id", "", "设备应用 Client ID (可使用环境变量 GOKUAI_CLIENT_ID)")
 	cmd.Flags().String("client-secret", "", "设备应用 Client Secret (可使用环境变量 GOKUAI_CLIENT_SECRET)")
-	if os.Getenv("GOKUAI_USER_CLIENT_ID") != "" {
+	if envOrDefault("GOKUAI_USER_CLIENT_ID", defaultUserClientID) != "" {
 		_ = cmd.Flags().MarkHidden("client-id")
 		_ = cmd.Flags().MarkHidden("client-secret")
 	}
@@ -128,7 +128,8 @@ func newAuthLoginCommand() *cobra.Command {
 }
 
 // resolveBrowserOAuthClientID 返回浏览器 OAuth2 登录使用的独立 oauth
-// client_id，来源为 --oauth-client-id 或环境变量 GOKUAI_OAUTH_CLIENT_ID。
+// client_id，来源为 --oauth-client-id、环境变量 GOKUAI_OAUTH_CLIENT_ID
+// 或编译注入的默认值。
 //
 // 浏览器流程不需要 client_secret：授权页只需 client_id，用户登录后
 // passport 在服务端使用数据库中登记的 secret 自行完成 authorization_code
@@ -138,6 +139,9 @@ func newAuthLoginCommand() *cobra.Command {
 // gokuai_user_cred.json，无需再配置 GOKUAI_USER_CLIENT_ID。
 func resolveBrowserOAuthClientID(cmd *cobra.Command) (string, error) {
 	clientID := getEnvOrFlag(cmd, "oauth-client-id", "GOKUAI_OAUTH_CLIENT_ID")
+	if clientID == "" {
+		clientID = defaultOAuthClientID
+	}
 	if clientID == "" {
 		return "", apperrors.NewValidation(
 			"浏览器登录需要配置 OAuth2 client_id，请通过 --oauth-client-id 传入或设置环境变量 GOKUAI_OAUTH_CLIENT_ID")
@@ -151,9 +155,9 @@ func resolveBrowserOAuthClientID(cmd *cobra.Command) (string, error) {
 // 返回的 AuthClient 与凭证三元组等价（密码登录需要前者发起请求，
 // 浏览器登录只需后两者构造授权 URL 及登录后保存）。
 func resolveUserOAuthClient(cmd *cobra.Command) (*gokuai.AuthClient, string, string, error) {
-	// 优先使用 GOKUAI_USER_CLIENT_ID/SECRET 直接登录
-	if id := os.Getenv("GOKUAI_USER_CLIENT_ID"); id != "" {
-		if secret := os.Getenv("GOKUAI_USER_CLIENT_SECRET"); secret != "" {
+	// 优先使用 GOKUAI_USER_CLIENT_ID/SECRET（含编译注入默认值）直接登录
+	if id := envOrDefault("GOKUAI_USER_CLIENT_ID", defaultUserClientID); id != "" {
+		if secret := envOrDefault("GOKUAI_USER_CLIENT_SECRET", defaultUserClientSecret); secret != "" {
 			slog.Info("using GOKUAI_USER_CLIENT_ID for login")
 			return gokuai.NewAuthClient(id, secret), id, secret, nil
 		}

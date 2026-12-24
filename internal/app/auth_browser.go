@@ -10,7 +10,6 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
-	"os"
 	"strconv"
 	"time"
 
@@ -95,18 +94,18 @@ func runBrowserLogin(cmd *cobra.Command, oauthClientID string) (*browserTokenRes
 
 // resolveBrowserExchangeClient 解析浏览器登录第二步（exchange_token 兑换）
 // 使用的 client 凭证，解析规则与登录后用户 API 的签名凭证一致：
-//   - client_id: GOKUAI_USER_CLIENT_ID > 浏览器授权 client (GOKUAI_OAUTH_CLIENT_ID)
-//   - secret:    GOKUAI_USER_CLIENT_SECRET > 本地保存的同 client_id 的 secret
+//   - client_id: GOKUAI_USER_CLIENT_ID > 编译注入默认值 > 浏览器授权 client (GOKUAI_OAUTH_CLIENT_ID)
+//   - secret:    GOKUAI_USER_CLIENT_SECRET > 编译注入默认值 > 本地保存的同 client_id 的 secret
 //
 // 兑换所得 token 绑定该 client，登录后的 m-api 签名也用同一凭证，
 // 因此两者必须一致，否则兑换成功后的命令会签名失败。
 func resolveBrowserExchangeClient(oauthClientID string) (string, string, error) {
 	exchangeClientID := oauthClientID
-	if id := os.Getenv("GOKUAI_USER_CLIENT_ID"); id != "" {
+	if id := envOrDefault("GOKUAI_USER_CLIENT_ID", defaultUserClientID); id != "" {
 		exchangeClientID = id
 	}
 
-	secret := os.Getenv("GOKUAI_USER_CLIENT_SECRET")
+	secret := envOrDefault("GOKUAI_USER_CLIENT_SECRET", defaultUserClientSecret)
 	if secret == "" {
 		// 回退到本地保存的凭证，但仅当其 client_id 与本次兑换的 client
 		// 一致时才可用，避免误用其他 client 的 secret 导致签名错误。

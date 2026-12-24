@@ -194,12 +194,12 @@ func getUserClient() (*gokuai.UserClient, error) {
 }
 
 // getSecret 获取签名用的 secret
-// 优先级: GOKUAI_USER_CLIENT_SECRET > 本地缓存的用户凭证
+// 优先级: GOKUAI_USER_CLIENT_SECRET > 编译注入默认值 > 本地缓存的用户凭证
 // 注意: 用户 API (/m-api/) 必须使用用户级别的 client_secret (来自 GetClientOAuth)，
 // 而非企业级的 GOKUAI_CLIENT_SECRET，否则会导致签名错误
 func getSecret() (string, error) {
 	// 优先使用用户级别的 secret
-	if secret := os.Getenv("GOKUAI_USER_CLIENT_SECRET"); secret != "" {
+	if secret := envOrDefault("GOKUAI_USER_CLIENT_SECRET", defaultUserClientSecret); secret != "" {
 		return secret, nil
 	}
 	_, userSecret, err := loadGokuaiUserCredentials()
@@ -210,9 +210,9 @@ func getSecret() (string, error) {
 }
 
 // getUserClientID 获取用户级别的 client_id
-// 优先级: GOKUAI_USER_CLIENT_ID > 本地缓存的用户凭证
+// 优先级: GOKUAI_USER_CLIENT_ID > 编译注入默认值 > 本地缓存的用户凭证
 func getUserClientID() (string, error) {
-	if id := os.Getenv("GOKUAI_USER_CLIENT_ID"); id != "" {
+	if id := envOrDefault("GOKUAI_USER_CLIENT_ID", defaultUserClientID); id != "" {
 		return id, nil
 	}
 	userClientID, _, err := loadGokuaiUserCredentials()

@@ -30,6 +30,10 @@ builds:
       - -X github.com/gokuai/yunku-cli/internal/app.version=v{{.Version}}
       - -X github.com/gokuai/yunku-cli/internal/app.gitCommit={{.ShortCommit}}
       - -X github.com/gokuai/yunku-cli/internal/app.buildTime={{.Date}}
+      # 默认凭证由 CI 环境变量注入（GitHub Secrets），未配置时为空，不影响本地构建
+      - -X github.com/gokuai/yunku-cli/internal/app.defaultUserClientID={{.Env.GOKUAI_USER_CLIENT_ID}}
+      - -X github.com/gokuai/yunku-cli/internal/app.defaultUserClientSecret={{.Env.GOKUAI_USER_CLIENT_SECRET}}
+      - -X github.com/gokuai/yunku-cli/internal/app.defaultOAuthClientID={{.Env.GOKUAI_OAUTH_CLIENT_ID}}
     goos:
       - darwin
       - linux

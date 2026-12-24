@@ -36,6 +36,10 @@ jobs:
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # 编译期注入的默认凭证，在仓库 Settings > Secrets and variables > Actions 中配置
+          GOKUAI_USER_CLIENT_ID: ${{ secrets.GOKUAI_USER_CLIENT_ID }}
+          GOKUAI_USER_CLIENT_SECRET: ${{ secrets.GOKUAI_USER_CLIENT_SECRET }}
+          GOKUAI_OAUTH_CLIENT_ID: ${{ secrets.GOKUAI_OAUTH_CLIENT_ID }}
 
       - name: Attest build provenance
         uses: actions/attest-build-provenance@v2

@@ -29,7 +29,21 @@ func init() {
 var (
 	buildTime = "unknown"
 	gitCommit = "unknown"
+
+	// 编译期注入的默认凭证（release 构建由 CI 通过 ldflags 提供），
+	// 优先级低于环境变量、高于本地缓存。
+	defaultUserClientID     string
+	defaultUserClientSecret string
+	defaultOAuthClientID    string
 )
+
+// envOrDefault 读取环境变量，为空时回退到编译期注入的默认值。
+func envOrDefault(name, defaultValue string) string {
+	if v := os.Getenv(name); v != "" {
+		return v
+	}
+	return defaultValue
+}
 
 func defaultConfigDir() string {
 	if envDir := os.Getenv("YKC_CONFIG_DIR"); envDir != "" {
