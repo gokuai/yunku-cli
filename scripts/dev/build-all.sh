@@ -18,6 +18,9 @@ LDFLAGS="-s -w"
 LDFLAGS="$LDFLAGS -X github.com/gokuai/yunku-cli/internal/app.version=v${VERSION}"
 LDFLAGS="$LDFLAGS -X github.com/gokuai/yunku-cli/internal/app.gitCommit=${COMMIT}"
 LDFLAGS="$LDFLAGS -X github.com/gokuai/yunku-cli/internal/app.buildTime=${BUILD_TIME}"
+LDFLAGS="$LDFLAGS -X github.com/gokuai/yunku-cli/internal/app.defaultUserClientID=${GOKUAI_USER_CLIENT_ID:-}"
+LDFLAGS="$LDFLAGS -X github.com/gokuai/yunku-cli/internal/app.defaultUserClientSecret=${GOKUAI_USER_CLIENT_SECRET:-}"
+LDFLAGS="$LDFLAGS -X github.com/gokuai/yunku-cli/internal/app.defaultOAuthClientID=${GOKUAI_OAUTH_CLIENT_ID:-}"
 
 platforms=(
     "darwin/amd64"

@@ -83,7 +83,20 @@ cp ykc ~/.local/bin/         # 安装到 PATH
 
 ## 升级
 
-重新执行安装脚本即可升级到最新版本：
+可以使用内置命令升级到最新版本：
+
+```bash
+ykc upgrade                    # 交互式升级到最新版本
+ykc upgrade --check            # 仅检查是否有新版本
+ykc upgrade --list             # 列出最近版本
+ykc upgrade --version v1.0.5   # 升级到指定版本
+ykc upgrade --rollback         # 回滚到上一版本
+ykc upgrade -y                 # 跳过确认提示
+```
+
+命令会自动下载匹配当前平台的二进制文件，通过 SHA256 校验后原子替换，并在升级前备份当前版本。
+
+也可以重新执行安装脚本升级：
 
 ```bash
 # macOS / Linux

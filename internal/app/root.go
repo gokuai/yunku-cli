@@ -493,6 +493,7 @@ func hideNonDirectRuntimeCommands(root *cobra.Command) {
 		"config":     true,
 		"doctor":     true,
 		"completion": true,
+		"upgrade":    true,
 		"version":    true,
 		"help":       true,
 		"recovery":   true,

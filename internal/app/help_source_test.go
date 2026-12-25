@@ -20,7 +20,7 @@ func TestRootHelpListsVisibleCommands(t *testing.T) {
 	}
 
 	got := out.String()
-	for _, want := range []string{"Usage:", "Commands:", "auth", "file", "ent", "doctor", "version"} {
+	for _, want := range []string{"Usage:", "Commands:", "auth", "file", "ent", "doctor", "upgrade", "version"} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("root help missing %q:\n%s", want, got)
 		}

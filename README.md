@@ -83,7 +83,20 @@ cp ykc ~/.local/bin/         # install to PATH
 
 ## Upgrade
 
-Re-run the install script to upgrade to the latest version:
+Upgrade to the latest version with the built-in command:
+
+```bash
+ykc upgrade                    # interactively upgrade to the latest version
+ykc upgrade --check            # check for a new version without installing
+ykc upgrade --list             # list recent releases
+ykc upgrade --version v1.0.5   # upgrade to a specific version
+ykc upgrade --rollback         # roll back to the previous version
+ykc upgrade -y                 # skip the confirmation prompt
+```
+
+The command downloads the binary for your current platform, verifies it with SHA256, backs up the current version, and replaces it atomically.
+
+Alternatively, re-run the install script:
 
 ```bash
 # macOS / Linux
